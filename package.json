@@ -1,0 +1,26 @@
+{
+  "name": "teenrise",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TeenRise — карьерная платформа для подростков 13–19 лет. Node.js + Express + SQLite.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "node scripts/build-assets.mjs",
+    "prestart": "npm run build",
+    "predev": "npm run build",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch-path=./src --watch-path=./public src/server.js",
+    "pretest": "npm run build",
+    "test": "node --disable-warning=ExperimentalWarning --test \"tests/**/*.test.js\"",
+    "guides": "node scripts/import-guides.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.117.1",
+    "compression": "^1.8.1",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  }
+}

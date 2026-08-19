@@ -1,0 +1,11 @@
+node_modules/
+data/
+_extracted/
+public/js/shared/icons-data.js
+*.log
+.env
+public/img/
+public/manifest.webmanifest
+public/robots.txt
+public/sitemap.xml
+public/build.json

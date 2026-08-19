@@ -1,0 +1,42 @@
+# Запуск одной командой: docker compose up -d --build
+#
+# Перед первым запуском положи рядом файл .env хотя бы с этими строками:
+#   SESSION_SECRET=<32 случайных байта в hex>
+#   SITE_URL=https://твой-домен
+# Секрет генерируется так:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+services:
+  teenrise:
+    build:
+      context: .
+      args:
+        # Попадает в sitemap.xml и robots.txt на этапе сборки образа.
+        SITE_URL: ${SITE_URL:-https://teenrise.uz}
+    restart: unless-stopped
+    ports:
+      # Наружу отдаёт обратный прокси с TLS, поэтому слушаем только петлю.
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      SITE_URL: ${SITE_URL:-https://teenrise.uz}
+      # Обязателен: без него сервер не стартует, и это намеренно —
+      # иначе каждый деплой разлогинивал бы всех.
+      SESSION_SECRET: ${SESSION_SECRET:?задай SESSION_SECRET в .env}
+      # Карьерный коуч. Пусто — отвечают заготовленные сценарии.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Вход через сервисы. Пусто — кнопка провайдера просто не появится.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+    volumes:
+      # Тут живёт SQLite. Без тома прогресс исчезает при каждом деплое.
+      - teenrise-data:/data
+
+volumes:
+  teenrise-data:
